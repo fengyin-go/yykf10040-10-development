@@ -53,7 +53,8 @@ class Store:
         return json.loads(row[0]) if row else []
 
     def module_names(self):
-        return sorted(SEED_ROWS)
+        # proxy_state 是代签专用台账，不作为通用业务模块暴露。
+        return sorted(name for name in SEED_ROWS if name != "proxy_state")
 
     def rows(self, module):
         active = self.active.get()
@@ -72,6 +73,8 @@ class Store:
             for key, encoded in db.execute(
                 "SELECT name, records FROM modules ORDER BY name"
             ):
+                if key == "proxy_state":
+                    continue
                 rows = json.loads(encoded)
                 modules.append(
                     dict(
